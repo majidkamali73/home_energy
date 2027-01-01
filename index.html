@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>خانهٔ من چقدر انرژی هدر می‌دهد؟</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=Vazirmatn:wght@400;500;700&display=swap">
+  <style>
+  /* Layout: the answer first (a home cut open with heat arrows), then the fixes, then the questions that shape the home. */
+  :root {
+    --bg: #eef1ee;
+    --sheet: #fbfcfa;
+    --ink: #1b2622;
+    --muted: #5a6a63;
+    --rule: #d3dbd5;
+    --accent: #1f6f5c;
+    --accent-ink: #ffffff;
+    --soft: #e1ece6;
+    --neighbor: #dfe4e0;
+    --home: #fff8ea;
+    --warn: #8a5400;
+    --s-wall: #c2541f;
+    --s-window: #1f6fb5;
+    --s-roof: #a8880a;
+    --s-floor: #6a4fb0;
+    --font-body: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+    --font-display: "Noto Kufi Arabic", "Vazirmatn", Tahoma, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121a17; --sheet: #1a2420; --ink: #e8efeb; --muted: #9fb0a8; --rule: #2f3d37;
+      --accent: #5fc3a8; --accent-ink: #0c2a22; --soft: #223630; --neighbor: #2a3530; --home: #2c2a22; --warn: #eeb85f;
+      --s-wall: #cc7238; --s-window: #4a90d0; --s-roof: #a98c24; --s-floor: #9a7ad0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121a17; --sheet: #1a2420; --ink: #e8efeb; --muted: #9fb0a8; --rule: #2f3d37;
+    --accent: #5fc3a8; --accent-ink: #0c2a22; --soft: #223630; --neighbor: #2a3530; --home: #2c2a22; --warn: #eeb85f;
+    --s-wall: #cc7238; --s-window: #4a90d0; --s-roof: #a98c24; --s-floor: #9a7ad0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.75; }
+  .page {
+    max-width: 1000px; margin: 0 auto;
+    padding-block: 28px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 20px;
+  }
+  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
+  .btn-reset {
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px;
+    padding: 6px 12px; cursor: pointer; font-size: .9rem;
+  }
+  .btn-reset:hover { border-color: var(--accent); background: var(--soft); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+  h1 { font-size: 1.75rem; line-height: 1.45; }
+  h2 { font-size: 1.1rem; }
+  .lead { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+  .num { font-variant-numeric: tabular-nums; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .answer { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .house { padding: 16px; border-inline-end: 1px solid var(--rule); min-width: 0; }
+  .house svg { display: block; width: 100%; height: auto; }
+  .house text { font-family: var(--font-body); }
+  .verdict { padding: 22px 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+  .kicker { color: var(--muted); font-size: .92rem; }
+  .big { font-family: var(--font-display); font-weight: 700; font-size: 3rem; line-height: 1.3; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .big small { font-size: 1.05rem; color: var(--ink); font-weight: 500; font-family: var(--font-body); }
+  .say { margin: 0; }
+  .say strong { font-weight: 700; }
+
+  .bars { display: grid; gap: 10px; }
+  .bar-row { display: grid; gap: 3px; }
+  .bar-label { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; color: var(--muted); }
+  .bar-label b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 16px; }
+  .stack { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; gap: 2px; }
+  .stack i { display: block; height: 100%; min-width: 2px; cursor: default; }
+  .stack i:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+  .stack i:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .86rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; }
+  .s-wall { background: var(--s-wall); }
+  .s-window { background: var(--s-window); }
+  .s-roof { background: var(--s-roof); }
+  .s-floor { background: var(--s-floor); }
+
+  .section-head { padding: 16px 20px 0; display: grid; gap: 2px; }
+  .section-head p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .fixes { padding: 12px 20px 18px; display: grid; gap: 8px; }
+  .fix { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+  .fix:has(input:checked) { background: var(--soft); border-color: var(--accent); }
+  .fix input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .fix .t { font-weight: 500; display: block; }
+  .fix .d { color: var(--muted); font-size: .84rem; display: block; }
+  .fix .gain { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; background: var(--accent); color: var(--accent-ink); font-size: .74rem; border-radius: 3px; padding: 0 7px; margin-inline-start: 6px; font-weight: 500; }
+  .done { padding: 4px 20px 18px; margin: 0; color: var(--muted); }
+
+  .money { padding: 14px 20px 18px; display: grid; gap: 10px; border-top: 1px solid var(--rule); }
+  .money-in { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: end; }
+  .money-out { font-size: 1.05rem; margin: 0; }
+  .money-out b { font-family: var(--font-display); color: var(--accent); }
+
+  .form { padding: 18px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 20px; }
+  .f { display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
+  .f input, .f select { width: 100%; min-width: 0; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 5px; padding: 6px 10px; font-size: 1rem; }
+  .f input[type="range"] { padding: 0; accent-color: var(--accent); background: none; border: 0; }
+  .f input[inputmode] { text-align: center; direction: ltr; font-variant-numeric: tabular-nums; }
+  .err { color: var(--warn); font-size: .84rem; }
+  .city-note { margin: 0; padding: 0 20px 16px; color: var(--muted); font-size: .92rem; }
+
+  .notes { padding: 14px 20px; }
+  .notes summary { cursor: pointer; font-family: var(--font-display); font-weight: 700; }
+  .notes ul { margin: 10px 0 0; padding-inline-start: 20px; display: grid; gap: 6px; max-width: 76ch; font-size: .94rem; }
+
+  @media (max-width: 760px) {
+    h1 { font-size: 1.4rem; }
+    .answer { grid-template-columns: minmax(0, 1fr); }
+    .house { border-inline-end: 0; border-bottom: 1px solid var(--rule); }
+    .big { font-size: 2.5rem; }
+  }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header class="top-bar">
+    <div>
+      <h1>خانهٔ من چقدر انرژی هدر می‌دهد؟</h1>
+      <p class="lead">چند سؤال ساده را جواب دهید تا ببینید انرژی از کجای خانه‌تان می‌رود و کدام اصلاح بیشترین اثر را دارد. مثال زیر را با مشخصات خانهٔ خودتان عوض کنید.</p>
+    </div>
+    <button type="button" class="btn-reset" id="resetBtn">بازنشانی پیش‌فرض</button>
+  </header>
+
+  <section class="sheet answer" aria-label="نتیجه">
+    <div class="house"><svg id="house" viewBox="0 0 360 250" role="img" aria-label="مقطع خانه با پیکان‌های اتلاف انرژی"></svg></div>
+    <div class="verdict">
+      <div>
+        <div class="kicker">با اصلاح‌های انتخاب‌شده، اتلاف از جدارها کم می‌شود</div>
+        <div class="big" id="bigPct">—</div>
+      </div>
+      <p class="say" id="sayNow"></p>
+      <div class="bars" id="bars"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section class="sheet" aria-label="اصلاح‌ها">
+    <div class="section-head">
+      <h2>چه کاری بیشترین اثر را دارد؟</h2>
+      <p>عدد هر ردیف اثر همان اصلاح به‌تنهایی است. هر کدام را خواستید انتخاب کنید.</p>
+    </div>
+    <div class="fixes" id="fixes"></div>
+    <div class="money">
+      <div class="money-in">
+        <label class="f" style="flex:1 1 220px">هزینهٔ سالانهٔ گرمایش و سرمایش (تومان)
+          <input id="bill" inputmode="numeric" autocomplete="off" placeholder="مثلاً از روی قبض‌ها">
+        </label>
+        <label class="f" style="flex:1 1 220px"><span>سهم جدارها از این هزینه: <b id="shareOut"></b></span>
+          <input id="share" type="range" min="30" max="90" step="5">
+        </label>
+      </div>
+      <p class="money-out" id="moneyOut"></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-label="مشخصات خانه">
+    <div class="section-head"><h2>خانهٔ شما</h2></div>
+    <div class="form">
+      <label class="f">شهر (از فهرست کامل ۲۴۵ شهر)
+        <input id="city" list="cityList" autocomplete="off" placeholder="نام شهر را بنویسید یا از فهرست انتخاب کنید">
+        <span class="err" id="cityErr" hidden>این نام در فهرست ۲۴۵ شهر مبحث ۱۹ نیست. نزدیک‌ترین شهر با آب‌وهوای مشابه را انتخاب کنید.</span>
+      </label>
+      <datalist id="cityList"></datalist>
+      <label class="f">متراژ خانه (مترمربع)
+        <input id="area" inputmode="numeric" autocomplete="off">
+        <span class="err" id="areaErr" hidden>متراژ باید بین ۲۰ تا ۲۰۰۰ مترمربع باشد.</span>
+      </label>
+      <label class="f">موقعیت خانه
+        <select id="pos">
+          <option value="mid">آپارتمان، طبقهٔ میانی</option>
+          <option value="top">آپارتمان، طبقهٔ آخر (زیر بام)</option>
+          <option value="first">آپارتمان، طبقهٔ اول (روی پارکینگ)</option>
+          <option value="one">خانهٔ یک‌طبقه</option>
+          <option value="two">خانهٔ دوطبقه</option>
+        </select>
+      </label>
+      <label class="f">چند ضلع خانه رو به بیرون است؟ (ضلع چسبیده به همسایه را نشمارید)
+        <select id="sides">
+          <option value="1">یک ضلع</option>
+          <option value="2">دو ضلع</option>
+          <option value="3">سه ضلع</option>
+          <option value="4">چهار ضلع</option>
+        </select>
+      </label>
+      <label class="f">دیوار بیرونی از چیست؟
+        <select id="wall"></select>
+      </label>
+      <label class="f">دیوار بیرونی عایق دارد؟
+        <select id="wallIns"><option value="0">ندارد</option><option value="1">دارد، حدود ۵ سانتی‌متر</option></select>
+      </label>
+      <label class="f">پنجره‌ها
+        <select id="win"></select>
+      </label>
+      <label class="f">اندازهٔ پنجره‌ها
+        <select id="winSize">
+          <option value="0.15">کوچک</option>
+          <option value="0.25">معمولی</option>
+          <option value="0.4">بزرگ</option>
+        </select>
+      </label>
+      <label class="f" id="slabField">سقف یا کف از چیست؟
+        <select id="slab"></select>
+      </label>
+      <label class="f" id="slabInsField">سقف یا کف عایق دارد؟
+        <select id="slabIns"><option value="0">ندارد</option><option value="1">دارد، حدود ۵ سانتی‌متر</option></select>
+      </label>
+    </div>
+    <p class="city-note" id="cityNote"></p>
+  </section>
+
+  <details class="sheet notes">
+    <summary>این اعداد چطور به دست آمده؟</summary>
+    <ul>
+      <li>اتلاف هر بخش برابر مساحت ضرب‌در ضریب انتقال حرارت U است (بند ۱۹-۳-۱-۱). ضریب‌ها از پیوست‌های ۷، ۸ و ۹ مبحث ۱۹، ویرایش ۱۳۸۹ می‌آیند.</li>
+      <li>این برنامه خانهٔ واقعی شما را اندازه نمی‌گیرد. مساحت‌ها با یک مدل ساده حساب می‌شوند: پلان مربع، ارتفاع هر طبقه ۳ متر و سهم پنجره ۱۵، ۲۵ یا ۴۰ درصد از دیوارهای بیرونی. در خانهٔ دوطبقه، متراژ بین دو طبقه نصف می‌شود.</li>
+      <li>مقادیر آجر و بلوک ۱۰ سانتی از ردیف ۱۰٫۵ سانتی‌متر جدول‌های ۱۴ تا ۱۶ پیوست ۸ است.</li>
+      <li>طاق ضربی در مبحث ۱۹ نیامده است. مقاومت آن با جمع آجر توپر ۱۰٫۵ سانتی (جدول ۱۴) و ۸ سانتی پرکنندهٔ بتنی برآورد شده و اثر تیرآهن‌ها در آن نیست. این عدد تقریبی است و احتمالاً اتلاف واقعی بیشتر است.</li>
+      <li>برای پنجرهٔ فلزی حرارت‌شکن بدون گواهی فنی، کتاب بدترین حالت قاب را ملاک می‌گیرد. با گواهی فنی می‌توان ضریب قاب پایین‌تری به کار برد و عدد واقعی به کیفیت محصول بستگی دارد.</li>
+      <li>لایه‌های پرداخت فرض شده‌اند: برای دیوار، گچ ۲ سانتی، ملات ۳ سانتی و سنگ ۲ سانتی. برای سقف و کف، گچ، ملات یا بتن شیب‌بندی و کفپوش. عایق فرضی پلی‌استایرن ۵ سانتی‌متری با λ برابر ۰٫۰۴۲ است.</li>
+      <li>هوای نفوذی از درز پنجره‌ها، در ورودی، پل‌های حرارتی، دیوار راه‌پله، کف روی خاک و تابش خورشید حساب نشده‌اند. برای همین، مبلغ تومانی فقط بر سهمی از هزینه اثر می‌گذارد که خودتان با نوار لغزنده تعیین می‌کنید. عدد پیش‌فرض ۷۰ درصد فرض ماست و از مبحث ۱۹ نیامده است.</li>
+      <li>مقایسه با حد مرجع از جدول‌های ۳ تا ۵ است. گروه ساختمان با پیوست ۵ و برای کاربری مسکونی تعیین می‌شود. خانهٔ یک یا دوطبقه با چهار ضلع آزاد «ساختمان مستقل» و بقیه «غیرمستقل با استفادهٔ مداوم» حساب می‌شوند. فهرست مراکز استان در کتاب نیست و جداگانه اضافه شده است. این حد برای ساختمان‌های نو است و خانهٔ موجود را ملزم نمی‌کند.</li>
+      <li>نتیجه تخمین آموزشی است و جای بازدید کارشناس یا طراحی ساختمان را نمی‌گیرد. برای پروژهٔ واقعی ویرایش جاری مبحث ۱۹ ملاک است.</li>
+    </ul>
+  </details>
+</div>
+
+<script src="data/mabhas19.js"></script>
+<script src="data/mabhas19-cities.js"></script>
+<script>
+(function () {
+  var D = window.M19;
+  if (!D || !Array.isArray(D.cities) || !Array.isArray(D.windows)) return;
+
+  var STORE_KEY = "m19-home-v1";
+  var FA = "۰۱۲۳۴۵۶۷۸۹";
+  function fa(x) { return String(x).replace(/\d/g, function (d) { return FA[d]; }).replace(/\./g, "٫"); }
+  function faInt(x) { return fa(Math.round(x).toLocaleString("en-US").replace(/,/g, "٬")); }
+  function parseNum(v) {
+    var s = String(v == null ? "" : v).trim()
+      .replace(/[۰-۹]/g, function (d) { return FA.indexOf(d); })
+      .replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦۷۸۹".indexOf(d); })
+      .replace(/[٬,\s]/g, "").replace(/٫/g, ".");
+    return s === "" ? NaN : Number(s);
+  }
+  function normFa(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u200c\u200f]/g, " ")
+      .replace(/[يی]/g, "ی")
+      .replace(/[كک]/g, "ک")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function comp(no, i) {
+    for (var g = 0; g < D.comps.length; g++) {
+      var t = D.comps[g].tables.filter(function (x) { return x.no === no; })[0];
+      if (t) return t.rows[i][2];
+    }
+  }
+  var RINS = 0.05 / 0.042;
+  var FIN_WALL = 0.02 / 0.57 + 0.03 / 1.3 + 0.02 / 1.7;
+  var FIN_ROOF = 0.02 / 0.57 + 0.08 / 1.15 + 0.005 / 0.23 + 0.03 / 1.35;
+  var FIN_FLOOR = 0.02 / 0.57 + 0.03 / 1.3 + 0.02 / 1.35;
+  var WALLS = [
+    { id: "hollow10", name: "آجر سوراخ‌دار ۱۰ سانتی", r: comp(15, 0) },
+    { id: "solid10", name: "آجر توپر ۱۰ سانتی", r: comp(14, 1) },
+    { id: "clay10", name: "بلوک سفالی ۱۰ سانتی", r: comp(16, 1) },
+    { id: "hollow22", name: "آجر سوراخ‌دار ۲۲ سانتی", r: comp(15, 1) },
+    { id: "solid22", name: "آجر توپر ۲۲ سانتی", r: comp(14, 2) },
+    { id: "solid35", name: "آجر توپر ۳۵ سانتی", r: comp(14, 3) },
+    { id: "clay20", name: "بلوک سفالی ۲۰ سانتی", r: comp(16, 4) },
+    { id: "cement20", name: "بلوک سیمانی ۲۰ سانتی", r: comp(17, 3) },
+    { id: "aac20", name: "بلوک هوادار (AAC) ۲۰ سانتی", r: 0.2 / 0.21 }
+  ];
+  var SLABS = [
+    { id: "clay", name: "تیرچه و بلوک سفالی", r: comp(18, 0) },
+    { id: "cement", name: "تیرچه و بلوک سیمانی", r: comp(19, 0) },
+    { id: "eps", name: "تیرچه و بلوک یونولیتی", r: D.slab.t20[25][0][0] },
+    { id: "concrete", name: "دال بتن مسلح ۲۰ سانتی", r: 0.2 / 2.3 },
+    { id: "jack", name: "طاق ضربی (تیرآهن و آجر)", r: comp(14, 1) + 0.08 / 1.15 }
+  ];
+  function byId(a, id) { return a.filter(function (x) { return x.id === id; })[0]; }
+  function rs(pos, dir) { var s = D.surface[pos][dir]; return s[0] + s[1]; }
+  function wallU(st, ins) { return 1 / (rs("ext", "h") + FIN_WALL + byId(WALLS, st.wall).r + (ins ? RINS : 0)); }
+  function roofU(st, ins) { return 1 / (rs("ext", "up") + FIN_ROOF + byId(SLABS, st.slab).r + (ins ? RINS : 0)); }
+  function floorU(st, ins) { return 1 / (rs("unc", "down") + FIN_FLOOR + byId(SLABS, st.slab).r + (ins ? RINS : 0)); }
+
+  var LABELS = { wall: "دیوار", window: "پنجره", roof: "سقف", floor: "کف" };
+
+  function model(st) {
+    var floors = st.pos === "two" ? 2 : 1, plan = st.area / floors;
+    var a = Math.sqrt(plan), gross = st.sides * a * 3 * floors;
+    var aw = gross * st.winSize, an = gross - aw;
+    var hasRoof = st.pos === "top" || st.pos === "one" || st.pos === "two";
+    var hasFloor = st.pos === "first";
+    var win = byId(D.windows, st.win) || D.windows[0];
+    var ins = Number(st.wallIns) === 1, sIns = Number(st.slabIns) === 1;
+    var p = { wall: { a: an, u: wallU(st, ins) }, window: { a: aw, u: win.u } };
+    if (hasRoof) p.roof = { a: plan, u: roofU(st, sIns) };
+    if (hasFloor) p.floor = { a: st.area, u: floorU(st, sIns) };
+    var H = 0;
+    Object.keys(p).forEach(function (k) { p[k].h = p[k].a * p[k].u; H += p[k].h; });
+
+    var fixes = [];
+    if (!ins) fixes.push({ id: "wall", name: "عایق دیوار بیرونی", d: "۵ سانتی‌متر پلی‌استایرن", part: "wall", u: wallU(st, true) });
+    if (win.u > 2.9) fixes.push({ id: "window", name: "تعویض پنجره", d: "دوجداره با قاب پی‌وی‌سی یا چوبی", part: "window", u: 2.9 });
+    if (hasRoof && !sIns) fixes.push({ id: "roof", name: "عایق بام", d: "۵ سانتی‌متر پلی‌استایرن", part: "roof", u: roofU(st, true) });
+    if (hasFloor && !sIns) fixes.push({ id: "floor", name: "عایق زیر کف", d: "۵ سانتی‌متر پلی‌استایرن", part: "floor", u: floorU(st, true) });
+    fixes.forEach(function (f) { f.save = p[f.part].h - p[f.part].a * f.u; f.pct = f.save / H * 100; });
+    fixes.sort(function (x, y) { return y.pct - x.pct; });
+
+    var off = st.off || [];
+    var after = {}, Ha = 0;
+    Object.keys(p).forEach(function (k) {
+      var f = fixes.filter(function (x) { return x.part === k && off.indexOf(x.id) < 0; })[0];
+      after[k] = f ? p[k].a * f.u : p[k].h;
+      Ha += after[k];
+    });
+    return { parts: p, H: H, after: after, Ha: Ha, reduction: (H - Ha) / H * 100, fixes: fixes, ref: reference(st, p) };
+  }
+  function cityOf(name) {
+    var exact = D.cities.filter(function (c) { return c[0] === name; })[0];
+    if (exact) return exact;
+    var n = normFa(name);
+    if (!n) return null;
+    return D.cities.filter(function (c) { return normFa(c[0]) === n; })[0] || null;
+  }
+  function groupOf(c) { return (c[3] ? 4 : 5) - c[1]; }
+  function reference(st, p) {
+    var c = cityOf(st.city), g = c && groupOf(c);
+    if (!c || !D.ref[g]) return { group: g, H: null };
+    var r = D.ref[g][(st.pos === "one" || st.pos === "two") && st.sides === 4 ? "ind" : "att"];
+    var h = p.wall.a * r.w + p.window.a * r.g;
+    if (p.roof) h += p.roof.a * r.r;
+    if (p.floor) h += p.floor.a * r.wb;
+    return { group: g, H: h };
+  }
+  window.M19home = { model: model, cityOf: cityOf, groupOf: groupOf };
+
+  var DEFAULT_STATE = { city: "تهران", area: 100, pos: "top", sides: 2, wall: "hollow22", wallIns: "0", win: "single", winSize: 0.25, slab: "clay", slabIns: "0", bill: "", share: 70, off: [] };
+  var state = Object.assign({}, DEFAULT_STATE, { off: [] });
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      var savedCity = cityOf(saved.city);
+      if (savedCity) state.city = savedCity[0];
+      if (typeof saved.area === "number" && saved.area >= 20 && saved.area <= 2000) state.area = saved.area;
+      if (["mid", "top", "first", "one", "two"].indexOf(saved.pos) >= 0) state.pos = saved.pos;
+      if (saved.pos === "villa") state.pos = "one";
+      if ([1, 2, 3, 4].indexOf(Number(saved.sides)) >= 0) state.sides = Number(saved.sides);
+      if (byId(WALLS, saved.wall)) state.wall = saved.wall;
+      if (saved.wallIns === "0" || saved.wallIns === "1") state.wallIns = saved.wallIns;
+      if (byId(D.windows, saved.win)) state.win = saved.win;
+      if ([0.15, 0.25, 0.4].indexOf(Number(saved.winSize)) >= 0) state.winSize = Number(saved.winSize);
+      if (byId(SLABS, saved.slab)) state.slab = saved.slab;
+      if (saved.slabIns === "0" || saved.slabIns === "1") state.slabIns = saved.slabIns;
+      if (typeof saved.bill === "string") state.bill = saved.bill;
+      if (typeof saved.share === "number" && saved.share >= 30 && saved.share <= 90) state.share = saved.share;
+      if (Array.isArray(saved.off)) state.off = saved.off.filter(function (x) { return typeof x === "string"; });
+    }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function fill(id, items) {
+    $(id).innerHTML = items.map(function (o) { return '<option value="' + o.id + '">' + o.name + '</option>'; }).join("");
+  }
+  fill("wall", WALLS); fill("win", D.windows); fill("slab", SLABS);
+
+  // پر کردن لیست کامل ۲۴۵ شهر از mabhas19-cities.js
+  var seenCity = {};
+  var cityOptions = [];
+  D.cities.forEach(function (c) {
+    if (!c || !c[0] || seenCity[c[0]]) return;
+    seenCity[c[0]] = true;
+    cityOptions.push('<option value="' + String(c[0]).replace(/"/g, "&quot;") + '"></option>');
+  });
+  $("cityList").innerHTML = cityOptions.join("");
+
+  function arrowPath(x, y, dx, dy, len, w) {
+    var head = Math.max(w * 1.9, 9), hl = Math.min(head, len * 0.6), s = len - hl, nx = -dy, ny = dx;
+    var P = function (a, b) { return (x + dx * a + nx * b).toFixed(1) + " " + (y + dy * a + ny * b).toFixed(1); };
+    return "M" + P(0, -w / 2) + " L" + P(s, -w / 2) + " L" + P(s, -head / 2) + " L" + P(len, 0) + " L" + P(s, head / 2) + " L" + P(s, w / 2) + " L" + P(0, w / 2) + " Z";
+  }
+  function arrow(cx, cy, dx, dy, len, share, cssVar, outward) {
+    var w = 3 + share / 100 * 26;
+    var x = outward ? cx : cx + dx * len, y = outward ? cy : cy + dy * len;
+    var sx = outward ? dx : -dx, sy = outward ? dy : -dy;
+    return '<path d="' + arrowPath(x, y, sx, sy, len, w) + '" fill="var(' + cssVar + ')"/>';
+  }
+  function label(x, y, text, anchor) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || "middle") + '" font-size="12.5" font-weight="500" fill="var(--ink)">' + text + '</text>';
+  }
+  function drawHouse(m, st) {
+    var x0 = 92, x1 = 268, y0 = 62, y1 = 188, out = (cityOf(st.city) || [0, 0, "h"])[2] !== "c";
+    var s = "", P = m.parts, pct = function (k) { return P[k].h / m.H * 100; };
+    s += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" fill="var(--home)" stroke="var(--ink)" stroke-width="2.5"/>';
+    if (!P.roof) s += '<rect x="' + x0 + '" y="' + (y0 - 28) + '" width="' + (x1 - x0) + '" height="26" fill="var(--neighbor)"/>' + label((x0 + x1) / 2, y0 - 10, "همسایهٔ بالا");
+    var ground = st.pos === "one" || st.pos === "two";
+    if (!P.floor && !ground) s += '<rect x="' + x0 + '" y="' + (y1 + 2) + '" width="' + (x1 - x0) + '" height="26" fill="var(--neighbor)"/>' + label((x0 + x1) / 2, y1 + 20, "همسایهٔ پایین");
+    if (ground) s += '<rect x="' + (x0 - 40) + '" y="' + (y1 + 2) + '" width="' + (x1 - x0 + 80) + '" height="10" fill="var(--neighbor)"/>';
+    s += '<rect x="' + (x0 - 3) + '" y="' + (y0 + 26) + '" width="6" height="64" fill="var(--s-window)"/>';
+    s += label((x0 + x1) / 2, (y0 + y1) / 2 - 4, fa(st.area) + " متر");
+    s += arrow(x0 - 8, y0 + 58, -1, 0, 52, pct("window"), "--s-window", out);
+    s += label(40, y0 + 28, LABELS.window + " " + fa(Math.round(pct("window"))) + "٪");
+    s += arrow(x1 + 8, y0 + 58, 1, 0, 52, pct("wall"), "--s-wall", out);
+    s += label(320, y0 + 28, LABELS.wall + " " + fa(Math.round(pct("wall"))) + "٪");
+    if (P.roof) {
+      s += arrow((x0 + x1) / 2, y0 - 8, 0, -1, 40, pct("roof"), "--s-roof", out);
+      s += label((x0 + x1) / 2 + 56, 26, LABELS.roof + " " + fa(Math.round(pct("roof"))) + "٪");
+    }
+    if (P.floor) {
+      s += arrow((x0 + x1) / 2, y1 + 8, 0, 1, 40, pct("floor"), "--s-floor", out);
+      s += label((x0 + x1) / 2 + 56, y1 + 34, LABELS.floor + " " + fa(Math.round(pct("floor"))) + "٪");
+    }
+    $("house").innerHTML = s;
+  }
+
+  function stack(values, total, scale) {
+    return '<div class="stack" style="width:' + (total * scale * 100).toFixed(1) + '%">' + values.map(function (v) {
+      var pct = v.h / total * 100;
+      return '<i class="s-' + v.k + '" style="flex:' + v.h.toFixed(2) + ' 1 0" title="' + LABELS[v.k] + ': ' + faInt(v.h) + ' وات بر درجه، ' + fa(Math.round(pct)) + '٪"></i>';
+    }).join("") + '</div>';
+  }
+
+  function render() {
+    var city = cityOf(state.city);
+    if (!city) return;
+    var m = model(state);
+    var kinds = ["wall", "window", "roof", "floor"].filter(function (k) { return m.parts[k]; });
+    var type = city[2], dT = type === "c" ? 15 : 20, kw = m.H * dT / 1000;
+
+    $("bigPct").innerHTML = fa(Math.round(m.reduction)) + "٪ <small>کمتر</small>";
+    $("sayNow").innerHTML = (type === "c"
+      ? "در گرمای تابستان با " + fa(dT) + " درجه اختلاف دما، حدود <strong>" + fa(kw.toFixed(1)) + " کیلووات</strong> گرما از جدارها وارد خانه می‌شود و کولر باید آن را بیرون ببرد."
+      : "در روز سردی با " + fa(dT) + " درجه اختلاف دما، خانه حدود <strong>" + fa(kw.toFixed(1)) + " کیلووات</strong> گرما از جدارها از دست می‌دهد؛ مثل اینکه چند بخاری برقی بی‌وقفه فقط برای جبران آن روشن باشد.");
+
+    var rows = [
+      { t: "خانهٔ شما، امروز", h: m.H, parts: kinds.map(function (k) { return { k: k, h: m.parts[k].h }; }) },
+      { t: "بعد از اصلاح‌ها", h: m.Ha, parts: kinds.map(function (k) { return { k: k, h: m.after[k] }; }) }
+    ];
+    var max = Math.max(m.H, m.Ha, m.ref.H || 0);
+    var html = rows.map(function (r) {
+      return '<div class="bar-row"><div class="bar-label"><span>' + r.t + '</span><b>' + faInt(r.h) + ' وات بر درجه</b></div><div class="track">' + stack(r.parts, r.h, 1 / max) + '</div></div>';
+    }).join("");
+    if (m.ref.H) {
+      html += '<div class="bar-row"><div class="bar-label"><span>خانهٔ نو طبق حد مرجع مبحث ۱۹</span><b>' + faInt(m.ref.H) + ' وات بر درجه</b></div><div class="track"><div class="stack" style="width:' + (m.ref.H / max * 100).toFixed(1) + '%"><i style="flex:1;background:var(--muted)" title="حد مرجع گروه ' + fa(m.ref.group) + '"></i></div></div></div>';
+    }
+    $("bars").innerHTML = html;
+    $("legend").innerHTML = kinds.map(function (k) { return '<span><i class="s-' + k + '"></i>' + LABELS[k] + '</span>'; }).join("");
+    drawHouse(m, state);
+
+    var off = state.off;
+    $("fixes").innerHTML = m.fixes.length ? m.fixes.map(function (f, i) {
+      return '<label class="fix"><input type="checkbox" data-fix="' + f.id + '"' + (off.indexOf(f.id) < 0 ? " checked" : "") + '>' +
+        '<span><span class="t">' + f.name + (i === 0 ? '<span class="pill">بیشترین اثر</span>' : "") + '</span><span class="d">' + f.d + '</span></span>' +
+        '<span class="gain">' + fa(Math.round(f.pct)) + '٪</span></label>';
+    }).join("") : '<p class="done">با انتخاب‌های شما اصلاح دیگری در این فهرست نمانده است.</p>';
+
+    var bill = parseNum(state.bill);
+    $("shareOut").textContent = fa(state.share) + "٪";
+    $("moneyOut").innerHTML = bill > 0
+      ? "تخمین صرفه‌جویی سالانه: <b>" + faInt(bill * state.share / 100 * m.reduction / 100) + " تومان</b>"
+      : "مبلغ قبض‌ها را بنویسید تا تخمین صرفه‌جویی به تومان را ببینید.";
+
+    var needName = ["", "کم", "متوسط", "زیاد"][city[1]] || "نامشخص";
+    var typeName = { h: "گرمایش", c: "سرمایش", b: "گرمایش و سرمایش" }[type] || "نامشخص";
+    var grpText = m.ref.group ? " — گروه ساختمان: " + fa(m.ref.group) : "";
+    $("cityNote").textContent = city[0] + ": نیاز سالانهٔ انرژی " + needName + " و نیاز غالب " + typeName + " (پیوست ۳)" + grpText + ".";
+    var noSlab = state.pos === "mid";
+    $("slabField").hidden = noSlab; $("slabInsField").hidden = noSlab;
+    save();
+  }
+
+  var inputIds = ["pos", "sides", "wall", "wallIns", "win", "winSize", "slab", "slabIns", "share", "bill", "area", "city"];
+  function syncInputs() {
+    inputIds.forEach(function (id) { $(id).value = state[id]; });
+    $("cityErr").hidden = true;
+    $("areaErr").hidden = true;
+  }
+
+  inputIds.forEach(function (id) {
+    var el = $(id);
+    el.value = state[id];
+    el.addEventListener("input", function () {
+      if (id === "city") {
+        var matched = cityOf(el.value);
+        $("cityErr").hidden = !!matched || el.value === "";
+        if (matched) state.city = matched[0];
+      } else if (id === "area") {
+        var a = parseNum(el.value);
+        var okArea = a >= 20 && a <= 2000;
+        $("areaErr").hidden = okArea || el.value === "";
+        if (okArea) state.area = a;
+      } else if (id === "sides" || id === "share" || id === "winSize") {
+        state[id] = Number(el.value);
+      } else {
+        state[id] = el.value;
+      }
+      render();
+    });
+    if (id === "city") {
+      el.addEventListener("change", function () {
+        var matched = cityOf(el.value);
+        if (matched) {
+          state.city = matched[0];
+          el.value = matched[0];
+          $("cityErr").hidden = true;
+          render();
+        }
+      });
+    }
+  });
+
+  $("fixes").addEventListener("change", function (e) {
+    var id = e.target.dataset.fix;
+    if (!id) return;
+    state.off = state.off.filter(function (x) { return x !== id; });
+    if (!e.target.checked) state.off.push(id);
+    render();
+  });
+
+  $("resetBtn").addEventListener("click", function () {
+    state = Object.assign({}, DEFAULT_STATE, { off: [] });
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    syncInputs();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
+```[cite: 168, 169]
